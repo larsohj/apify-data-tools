@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "seo-audit-tech-stack": {
+      "url": "https://elosral75--geo-seo-techstack-auditor.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    },
+    "clinical-trials-fda-recalls": {
+      "url": "https://elosral75--fda-clinical-trials-mcp.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    },
+    "ted-eu-tenders": {
+      "url": "https://elosral75--eu-uk-public-procurement-mcp.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    },
+    "sec-edgar-filings": {
+      "url": "https://elosral75--sec-edgar-financial-intel-mcp.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    }
+  }
+}

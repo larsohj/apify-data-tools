@@ -1,0 +1,50 @@
+name: Publish to MCP Registry
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - servers/**/server.json
+      - .github/workflows/publish-mcp.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-mcp-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'larsohj/apify-data-tools' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Install MCP publisher
+        env:
+          PUBLISHER_VERSION: v1.8.61
+          PUBLISHER_SHA256: 039c203f359a4546175ff29586e998707c988c74d8dc50e632259abf8dd82be5
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER_VERSION/$archive"
+          echo "$PUBLISHER_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" mcp-publisher
+
+      - name: Publish servers
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          for manifest in servers/*/server.json; do
+            "$RUNNER_TEMP/mcp-publisher" validate "$manifest"
+            "$RUNNER_TEMP/mcp-publisher" publish --skip-existing "$manifest"
+          done

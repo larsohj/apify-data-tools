@@ -1,0 +1,64 @@
+{
+  "mcpServers": {
+    "seo-audit-tech-stack": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://elosral75--geo-seo-techstack-auditor.apify.actor/mcp",
+        "--transport",
+        "http-only",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer YOUR_APIFY_TOKEN"
+      }
+    },
+    "clinical-trials-fda-recalls": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://elosral75--fda-clinical-trials-mcp.apify.actor/mcp",
+        "--transport",
+        "http-only",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer YOUR_APIFY_TOKEN"
+      }
+    },
+    "ted-eu-tenders": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://elosral75--eu-uk-public-procurement-mcp.apify.actor/mcp",
+        "--transport",
+        "http-only",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer YOUR_APIFY_TOKEN"
+      }
+    },
+    "sec-edgar-filings": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://elosral75--sec-edgar-financial-intel-mcp.apify.actor/mcp",
+        "--transport",
+        "http-only",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer YOUR_APIFY_TOKEN"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "keyword": "software",
+  "country": "DE",
+  "cpvPrefix": "72",
+  "sources": [
+    "eu_ted"
+  ],
+  "stage": "tender",
+  "openOnly": true,
+  "limit": 10
+}

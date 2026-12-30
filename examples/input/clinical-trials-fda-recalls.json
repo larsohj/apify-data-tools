@@ -1,0 +1,17 @@
+{
+  "queries": [
+    {
+      "type": "clinical_trials",
+      "condition": "Type 2 Diabetes",
+      "status": "RECRUITING",
+      "limit": 5
+    },
+    {
+      "type": "fda_recalls",
+      "category": "drug",
+      "classification": "Class I",
+      "status": "Ongoing",
+      "limit": 5
+    }
+  ]
+}

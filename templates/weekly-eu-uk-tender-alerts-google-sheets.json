@@ -1,0 +1,371 @@
+{
+  "name": "Weekly EU & UK tender alerts to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow helps sales and bid teams track public IT tenders. Every Monday at 08:00 (Europe/Oslo), it runs the hosted Apify Actor TED EU Tenders Scraper + UK Government Contracts twice: once for an EU/EEA country and once for the UK. It searches for notices published in the last seven days, skips notices already present in your Google Sheet, and appends the remaining tenders. Each search returns up to the configured limit. Apify charges for runs and results; check the Actor page for current pricing.\n\n### Setup\nInstall the Apify community node (@apify/n8n-nodes-apify). Create a Google Sheet and import the header row from google-sheets-headers.csv, or enter the headers listed in README. Connect your Apify credentials in both Apify nodes and your Google Sheets credentials in both Google Sheets nodes. Select the same spreadsheet in both Google Sheets nodes. Run a manual test, then publish the workflow to enable the weekly schedule.\n\n### Customization\nEdit Configure search to change the keyword, the EU/EEA country, the CPV category, and the result limit. Leave the CPV prefix empty to include all categories.",
+        "height": 520,
+        "width": 620,
+        "color": 1
+      },
+      "id": "1f69744f-008d-4f94-855d-5c7f649bc324",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -620
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Start and configure\nSet your weekly search here. Use the manual trigger to test.",
+        "height": 620,
+        "width": 480,
+        "color": 7
+      },
+      "id": "4fbb85b5-744b-40aa-bd50-dad64ffa2cd3",
+      "name": "Configure section",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Search EU and UK tenders\nTwo separate searches retrieve results from both regions.",
+        "height": 620,
+        "width": 480,
+        "color": 7
+      },
+      "id": "b1720dd7-c7d3-4651-aff9-abfc0c4bdb75",
+      "name": "Search section",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        20,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Remove duplicates and save\nOnly tenders missing from the destination sheet are appended.",
+        "height": 620,
+        "width": 720,
+        "color": 7
+      },
+      "id": "0bc08797-5272-44e6-a2a9-799d420b8f07",
+      "name": "Save section",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "3bdc7365-8a57-4b9c-94c8-7f57b8a60c11",
+      "name": "Every Monday",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -440,
+        80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "bf26ea74-2b34-4adc-b8e2-cc66739c17ef",
+      "name": "Test manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "search-field-1",
+              "name": "keyword",
+              "value": "software",
+              "type": "string"
+            },
+            {
+              "id": "search-field-2",
+              "name": "euCountry",
+              "value": "DE",
+              "type": "string"
+            },
+            {
+              "id": "search-field-3",
+              "name": "cpvPrefix",
+              "value": "72",
+              "type": "string"
+            },
+            {
+              "id": "search-field-4",
+              "name": "limitPerRegion",
+              "value": 20,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "83c18a6c-d925-4a7a-852a-c4edda759861",
+      "name": "Configure search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -200,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "2zcSL020AfoYCDwVl"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ (() => {\n  const c = $('Configure search').first().json;\n  const input = {\n    keyword: c.keyword,\n    country: $('Configure search').first().json.euCountry,\n    sources: ['eu_ted'],\n    stage: 'tender',\n    openOnly: true,\n    publishedSince: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),\n    limit: Number(c.limitPerRegion)\n  };\n  if (c.cpvPrefix) input.cpvPrefix = String(c.cpvPrefix);\n  return JSON.stringify(input);\n})() }}",
+        "timeout": 300,
+        "memory": 512,
+        "maxTotalChargeUsd": 0.5,
+        "build": "latest",
+        "actorSource": "store"
+      },
+      "id": "a91fe93b-aa34-4ee6-be1d-0f24052f0c00",
+      "name": "Search EU tenders",
+      "type": "n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        60,
+        180
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "2zcSL020AfoYCDwVl"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ (() => {\n  const c = $('Configure search').first().json;\n  const input = {\n    keyword: c.keyword,\n    country: 'GB',\n    sources: ['uk_contracts_finder', 'uk_find_a_tender'],\n    stage: 'tender',\n    openOnly: true,\n    publishedSince: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),\n    limit: Number(c.limitPerRegion)\n  };\n  if (c.cpvPrefix) input.cpvPrefix = String(c.cpvPrefix);\n  return JSON.stringify(input);\n})() }}",
+        "timeout": 300,
+        "memory": 512,
+        "maxTotalChargeUsd": 0.5,
+        "build": "latest",
+        "actorSource": "store"
+      },
+      "id": "e56b12e0-1a22-4c26-a838-74794ae52799",
+      "name": "Search UK tenders",
+      "type": "n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        300,
+        180
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Tenders"
+        },
+        "operation": "read",
+        "options": {}
+      },
+      "id": "20a4a952-8523-42e3-8485-2314e9bbb93f",
+      "name": "Read existing tenders",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        560,
+        180
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const existing = new Set(\n  $('Read existing tenders').all()\n    .map(item => String(item.json['Tender key'] || ''))\n    .filter(Boolean)\n);\nconst results = [\n  ...$('Search EU tenders').all(),\n  ...$('Search UK tenders').all()\n];\nconst rows = [];\nfor (const { json: t } of results) {\n  if (!t || (!t.id && !t.url)) continue;\n  const key = String(t.portal || '') + ':' + String(t.id || t.url);\n  if (existing.has(key)) continue;\n  existing.add(key);\n  rows.push({\n    json: {\n      'Tender key': key,\n      'Title': t.title || '',\n      'Buyer': t.buyer || '',\n      'Country': t.country || '',\n      'Source': t.portal || '',\n      'CPV codes': Array.isArray(t.cpvCodes) ? t.cpvCodes.join(', ') : (t.cpvCodes || ''),\n      'Estimated value': t.estimatedValue ?? '',\n      'Currency': t.currency || '',\n      'Published': t.publicationDate || '',\n      'Deadline': t.deadline || '',\n      'URL': t.url || ''\n    }\n  });\n}\nreturn rows;"
+      },
+      "id": "d0a2b029-9e83-4793-9b00-6bddccbdc1ff",
+      "name": "Prepare new tender rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Tenders"
+        },
+        "operation": "append",
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "error",
+          "useAppend": true
+        }
+      },
+      "id": "3f9deb9b-2cd9-4de6-8a7a-0926254d2ab1",
+      "name": "Append new tenders to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1030,
+        180
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every Monday": {
+      "main": [
+        [
+          {
+            "node": "Configure search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test manually": {
+      "main": [
+        [
+          {
+            "node": "Configure search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure search": {
+      "main": [
+        [
+          {
+            "node": "Search EU tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search EU tenders": {
+      "main": [
+        [
+          {
+            "node": "Search UK tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search UK tenders": {
+      "main": [
+        [
+          {
+            "node": "Read existing tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read existing tenders": {
+      "main": [
+        [
+          {
+            "node": "Prepare new tender rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare new tender rows": {
+      "main": [
+        [
+          {
+            "node": "Append new tenders to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Oslo"
+  },
+  "tags": []
+}

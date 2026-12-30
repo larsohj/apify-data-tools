@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.larsohj/seo-audit-tech-stack",
+  "title": "SEO Audit & Tech Stack Checker – AI Readiness",
+  "description": "Audit website SEO, AI crawler access, technology stack, and TLS and DNS settings.",
+  "version": "1.0.0",
+  "websiteUrl": "https://apify.com/elosral75/geo-seo-techstack-auditor",
+  "repository": {
+    "url": "https://github.com/larsohj/apify-data-tools",
+    "source": "github",
+    "subfolder": "servers/seo-audit-tech-stack"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://elosral75--geo-seo-techstack-auditor.apify.actor/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer authentication using your own Apify API token.",
+          "isRequired": true,
+          "isSecret": true,
+          "value": "Bearer {apify_token}",
+          "variables": {
+            "apify_token": {
+              "description": "Your Apify API token from Apify Console > Settings > API & Integrations.",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

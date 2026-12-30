@@ -1,0 +1,12 @@
+{
+  "mode": "filings",
+  "tickers": [
+    "AAPL"
+  ],
+  "forms": [
+    "10-K",
+    "10-Q",
+    "8-K"
+  ],
+  "maxResults": 10
+}
